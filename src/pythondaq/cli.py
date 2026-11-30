@@ -8,6 +8,7 @@ from pythondaq.arduino_device import (  # import of classes from arduino devise 
     ArduinoVISADevice,
     list_resources,
 )
+from pythondaq.diode_experiment_4 import DiodeExperiment
 
 # subcommando scan with range in Volt and output CSV
 # start scan with range
@@ -41,8 +42,8 @@ def info(port_):
     Args:
         port: device name we are interested in 
     """
-    device = ArduinoVISADevice(port=port_)
-    print(device.get_identification())
+
+    print(ArduinoVISADevice())
 
 
 @cmd_group.command()
@@ -64,48 +65,10 @@ def scan(port__, output, range_, repeat, steps, graph):
         graph (_type_): graph/no-graph, you can choose between getting a graph or not 
     """
     device = ArduinoVISADevice(port=port__)
+    device_exp = DiodeExperiment(port=port__)
+        
 
-    list_mean_U = []
-    list_mean_I = []
-    list_std_U = []
-    list_std_I = []
-
-    for j in np.arange(0, range_, steps):
-        device.set_output_voltage(j)  # we are setting a certan V
-        list_U = []
-        list_I = []
-
-        for n in range(repeat):
-            U_1 = device.get_input_voltage(channel=1)  # we determine U in channel 1
-            U_2 = device.get_input_voltage(channel=2)  # we determine U in channel 2
-
-            value_U = U_1 - U_2
-            value_I = (
-                (U_2 / 220) * 1000
-            )  # with resistance of 220 Ohm, and current is low, so multiply by 1000
-
-            list_U.append(value_U)
-            list_I.append(value_I)
-
-        mean_U = np.mean(list_U)
-        mean_I = np.mean(list_I)
-        std_U = np.std(list_U)
-        std_I = np.std(list_I)
-
-        list_mean_U.append(mean_U)
-        list_mean_I.append(mean_I)
-        list_std_U.append(std_U)
-        list_std_I.append(std_I)
-
-    error_U = []
-    error_I = []
-
-    for std_U_, std_I_ in zip(list_std_U, list_std_I):
-        div_s_U = std_U_ / (np.sqrt(repeat))
-        div_s_I = std_I_ / (np.sqrt(repeat))
-
-        error_U.append(div_s_U)
-        error_I.append(div_s_I)
+    list_mean_U, list_mean_I, error_U, error_I = device_exp.errors(0, range_, repeat, steps)
 
     with open(f"{output}.csv", "w", newline="") as csvfile:
         writer = csv.writer(csvfile)

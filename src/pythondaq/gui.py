@@ -92,8 +92,8 @@ class UserInterface(QtWidgets.QMainWindow):
     # decorate method with Slot function
     @Slot()
     def connect_device(self): 
-            self.experiment = DiodeExperiment(port = self.combo.currentText())
             self.device = ArduinoVISADevice(self.combo.currentText())
+            self.experiment = DiodeExperiment(port = self.combo.currentText())
 
     def scan(self):
         """
