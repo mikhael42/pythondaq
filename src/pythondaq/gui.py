@@ -2,9 +2,15 @@
 
 import sys
 
+import numpy as np
 import pyqtgraph as pg
 from PySide6 import QtWidgets
 from PySide6.QtCore import Slot
+
+from pythondaq.arduino_device import (  # import of classes from arduino devise file
+    ArduinoVISADevice,
+    list_resources,
+)
 
 pg.setConfigOption("background", "w")
 pg.setConfigOption("foreground", "k")
@@ -13,11 +19,95 @@ class UserInterface(QtWidgets.QMainWindow):
     def __init__(self):
         # initialise the parent class 
         super().__init__()
+        self.device = ArduinoVISADevice(port="ASRL/dev/cu.usbmodem14101::INSTR")
+
+
+        # create central widget
+        # set central widget
+        central_widget = QtWidgets.QWidget()
+        self.setCentralWidget(central_widget)
+
+        # create vertical layout
+        # set layout of central widget as vertical layout
+        vbox = QtWidgets.QVBoxLayout()
+        central_widget.setLayout(vbox)
+
+        # create textbox
+        # add textbox to vertical layout
+        self.plot_widget = pg.PlotWidget()
+        vbox.addWidget(self.plot_widget)
+
+        # create horizontal layout
+        # add horizontal layout to vertical layout
+        hbox = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox)
+
+        start= QtWidgets.QPushButton("START")
+        hbox.addWidget(start)
+        start.clicked.connect(self.scan)
+
 
     # decorate method with Slot function
     @Slot()
-    def true():
-        True 
+    def scan(self, range_=3.3, steps=0.1, repeat=3):
+        
+        list_mean_U = []
+        list_mean_I = []
+        list_std_U = []
+        list_std_I = []
+
+        for j in np.arange(0, range_, steps):
+            self.device.set_output_voltage(j)  # we are setting a certan V
+            list_U = []
+            list_I = []
+
+            for n in range(repeat):
+                U_1 = self.device.get_input_voltage(channel=1)  # we determine U in channel 1
+                U_2 = self.device.get_input_voltage(channel=2)  # we determine U in channel 2
+
+                value_U = U_1 - U_2
+                value_I = (
+                 (U_2 / 220) * 1000
+                )  # with resistance of 220 Ohm, and current is low, so multiply by 1000
+
+                list_U.append(value_U)
+                list_I.append(value_I)
+
+            mean_U = np.mean(list_U)
+            mean_I = np.mean(list_I)
+            std_U = np.std(list_U)
+            std_I = np.std(list_I)
+
+            list_mean_U.append(mean_U)
+            list_mean_I.append(mean_I)
+            list_std_U.append(std_U)
+            list_std_I.append(std_I)
+
+        error_U = []
+        error_I = []
+
+        for std_U_, std_I_ in zip(list_std_U, list_std_I):
+            div_s_U = std_U_ / (np.sqrt(repeat))
+            div_s_I = std_I_ / (np.sqrt(repeat))
+
+            error_U.append(div_s_U)
+            error_I.append(div_s_I)
+
+        list_mean_U = np.array(list_mean_U)
+        list_mean_I = np.array(list_mean_I)
+        x_err= np.array(error_U)
+        y_err= np.array(error_I)
+
+        self.plot_widget.plot(list_mean_U, list_mean_I, symbol="o", symbolSize=5, pen=None)
+        
+        error_bars = pg.ErrorBarItem(x=list_mean_U, y=list_mean_I, width=x_err, height=y_err)
+        self.plot_widget.addItem(error_bars)
+
+        self.plot_widget.setLabel("left", "current I [mA]")
+        self.plot_widget.setLabel("bottom", "voltage U [V]")
+
+        self.device.set_output_voltage(voltage=0)
+        
 
 def main():
     app = QtWidgets.QApplication(sys.argv)
