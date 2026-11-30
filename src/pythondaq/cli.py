@@ -2,7 +2,6 @@ import csv
 
 import click
 import matplotlib.pyplot as plt
-import numpy as np
 
 from pythondaq.arduino_device import (  # import of classes from arduino devise file
     ArduinoVISADevice,
