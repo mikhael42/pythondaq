@@ -34,7 +34,7 @@ class DiodeExperiment:
 
     # Now lets find the mean values and errors
 
-    def errors(self, N_repeat):
+    def errors(self, rang_e, steps, N_repeat):
         """with function determines the mean values of current and voltage (of LED) and determines the uncertainty
 
         Args:
@@ -43,65 +43,40 @@ class DiodeExperiment:
         Returns:
             list: 1. list with all the mean values (voltage), 2. list with all mean values (current), 3. list uncertainties per mean voltage, 4. list uncertainties per current
         """
+        list_mean_U =[]
+        list_mean_I =[]
+        list_std_U = []
+        list_std_I = []
 
+        for j in np.arange(0, rang_e, steps):
+            self.device.set_output_voltage(j)  # we are setting a certan V
+            list_U = []
+            list_I = []
 
-        list_all_U_1 = []
-        list_all_I_1 = []
+            for n in range(N_repeat):
+                u, i = self.scan(j)
+                list_U.append(u)
+                list_I.append(i)
 
-        for j in np.arange(
-            0, 3.3, 0.1
-        ):  # voltage changes from 0.0 to maximum value (3.3)
-            results_U = []
-            results_I = []
+            mean_U = np.mean(list_U)
+            mean_I = np.mean(list_I)
+            std_U = np.std(list_U)
+            std_I = np.std(list_I)
 
-            for m in range(N_repeat):
-                U_LED_1, I_LED_1 = self.scan(j)
-                results_U.append(
-                    U_LED_1
-                )  # list with different U LED, vary between different interations
-                results_I.append(
-                    I_LED_1
-                )  # list with different I LED, vary between different interations
-
-            list_all_U_1.append(
-                results_U
-            )  # list containing lists of different U (LED) per U we try
-            list_all_I_1.append(
-                results_I
-            )  # list containing lists of different I (LED) per U we try
-
-        f_U = []
-        f_I = []
-
-        list_mean_U = []
-        list_mean_I = []
-
-        for n in range(
-            0, 33, 1
-        ):  # for each voltage we try. We try 33 different voltages (between 0.0 and 3.3)
-            # we determine mean U (LED) and st.var. per U we used
-            U_mean = np.mean(list_all_U_1[n])
-            U_f = np.std(list_all_U_1[n])
-
-            list_mean_U.append(U_mean)
-            f_U.append(U_f)
-
-            # we determine mean I (LED) and st.var. per U we used
-            I_mean = np.mean(list_all_I_1[n])
-            I_f = np.std(list_all_I_1[n])
-
-            list_mean_I.append(I_mean)
-            f_I.append(I_f)
-
+            list_mean_U.append(mean_U)
+            list_mean_I.append(mean_I)
+            list_std_U.append(std_U)
+            list_std_I.append(std_I)
         error_U = []
         error_I = []
-
-        for std_af_U, std_af_I in zip(f_U, f_I):
-            div_s_U = std_af_U / (math.sqrt(N_repeat))
-            div_s_I = std_af_I / (math.sqrt(N_repeat))
-
+        
+        for std_U_rho, std_I_rho in zip(list_std_U, list_std_I):
+            div_s_U = std_U_rho / (np.sqrt(N_repeat))
+            div_s_I = std_I_rho / (np.sqrt(N_repeat))
+        
             error_U.append(div_s_U)
             error_I.append(div_s_I)
+
 
         return list_mean_U, list_mean_I, error_U, error_I
 

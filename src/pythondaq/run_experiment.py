@@ -22,7 +22,7 @@ def main():
     device = ArduinoVISADevice(port="ASRL/dev/cu.usbmodem14101::INSTR")
     experiment = DiodeExperiment()
 
-    list_mean_U, list_mean_I, err_U, err_I = experiment.errors(3)
+    list_mean_U, list_mean_I, err_U, err_I = experiment.errors(3.3, 0.1, 3)
 
     with open("final_U_I_LED_with_errors.csv", "w", newline="") as csvfile:
         """this section of the code makes a csv file and adds all the mean values of current and voltage together with uncertainties in one csv file
