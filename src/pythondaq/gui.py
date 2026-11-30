@@ -69,6 +69,13 @@ class UserInterface(QtWidgets.QMainWindow):
         hbox.addWidget(start)
         start.clicked.connect(self.scan)
 
+        hbox = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox)
+        
+        save= QtWidgets.QPushButton("SAVE DATA")
+        hbox.addWidget(save)
+        clear.clicked.connect(self.save_data)
+
 
     # decorate method with Slot function
     @Slot()
@@ -140,6 +147,9 @@ class UserInterface(QtWidgets.QMainWindow):
 
     def clear(self):
         self.plot_widget.clear()
+
+    def save_data(self):
+        filename, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
         
 
 def main():
