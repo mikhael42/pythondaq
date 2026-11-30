@@ -43,6 +43,8 @@ class DiodeExperiment:
         Returns:
             list: 1. list with all the mean values (voltage), 2. list with all mean values (current), 3. list uncertainties per mean voltage, 4. list uncertainties per current
         """
+
+
         list_all_U_1 = []
         list_all_I_1 = []
 
@@ -102,3 +104,6 @@ class DiodeExperiment:
             error_I.append(div_s_I)
 
         return list_mean_U, list_mean_I, error_U, error_I
+
+
+

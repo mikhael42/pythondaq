@@ -16,6 +16,8 @@ pg.setConfigOption("foreground", "k")
 
 class UserInterface(QtWidgets.QMainWindow):
     def __init__(self):
+        """makes our app lay-out with all the options we need to control our experiment 
+        """
         # initialise the parent class 
         super().__init__()
 
@@ -95,6 +97,10 @@ class UserInterface(QtWidgets.QMainWindow):
     def scan(self):
         """
         summary: a function which determines the mean values of current and voltage at our LED lamp, and makes a nice graph with these results
+
+        inputs: self (containing a list of mean U and I (LED_lamp) and device identification)
+        output: makes a UI-graph with errors
+
         """
     
 
@@ -164,9 +170,15 @@ class UserInterface(QtWidgets.QMainWindow):
         self.device.set_output_voltage(voltage=0)
 
     def clear(self):
+        """with this function we can celar our graph in order to make a new one
+        """
         self.plot_widget.clear()
 
     def save_data(self):
+        """
+        this function makes a csv file and uploads all data into this file
+        input: self(containing U and I values from scan)
+        """
         results_file, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
         with open(results_file, "w", newline="") as csvfile:
                 """this section of the code makes a csv file and adds all the mean values of current and voltage together with uncertainties in one csv file
@@ -180,10 +192,9 @@ class UserInterface(QtWidgets.QMainWindow):
                 ):
                     writer.writerow([U_mean_csv, err_U_csv, I_mean_csv, err_I_csv])
 
-
-
-
 def main():
+    """makes application which we can use to control our experiment 
+    """
     app = QtWidgets.QApplication(sys.argv)
     ui = UserInterface()
     ui.show()
