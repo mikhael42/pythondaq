@@ -42,6 +42,29 @@ class UserInterface(QtWidgets.QMainWindow):
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
 
+        self.line_edit = QtWidgets.QLineEdit("Enter under bound")
+        hbox.addWidget(self.line_edit)
+        self.line_edit_2 = QtWidgets.QLineEdit("Enter upper bound")
+        hbox.addWidget(self.line_edit_2)
+
+        hbox = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox)
+
+        self.line_edit_3 = QtWidgets.QLineEdit("Enter number of iterations")
+        hbox.addWidget(self.line_edit_3)
+
+        self.line_edit_4 = QtWidgets.QLineEdit("Enter your step size")
+        hbox.addWidget(self.line_edit_4)
+
+        # create horizontal layout
+        # add horizontal layout to vertical layout
+        hbox = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox)
+
+        clear= QtWidgets.QPushButton("CLEAR")
+        hbox.addWidget(clear)
+        clear.clicked.connect(self.clear)
+
         start= QtWidgets.QPushButton("START")
         hbox.addWidget(start)
         start.clicked.connect(self.scan)
@@ -49,14 +72,21 @@ class UserInterface(QtWidgets.QMainWindow):
 
     # decorate method with Slot function
     @Slot()
-    def scan(self, range_=3.3, steps=0.1, repeat=3):
+    def scan(self):
+        range_start = float(self.line_edit.text())
+        range_end = float(self.line_edit_2.text())
+        #range_=3.3
+        #steps=0.1
+        steps = float(self.line_edit_4.text())
+        #repeat=3
+        repeat= int(self.line_edit_3.text())
         
-        list_mean_U = []
-        list_mean_I = []
+        list_mean_U =[]
+        list_mean_I =[]
         list_std_U = []
         list_std_I = []
 
-        for j in np.arange(0, range_, steps):
+        for j in np.arange(range_start, range_end, steps):
             self.device.set_output_voltage(j)  # we are setting a certan V
             list_U = []
             list_I = []
@@ -86,9 +116,9 @@ class UserInterface(QtWidgets.QMainWindow):
         error_U = []
         error_I = []
 
-        for std_U_, std_I_ in zip(list_std_U, list_std_I):
-            div_s_U = std_U_ / (np.sqrt(repeat))
-            div_s_I = std_I_ / (np.sqrt(repeat))
+        for std_U_rho, std_I_rho in zip(list_std_U, list_std_I):
+            div_s_U = std_U_rho / (np.sqrt(repeat))
+            div_s_I = std_I_rho / (np.sqrt(repeat))
 
             error_U.append(div_s_U)
             error_I.append(div_s_I)
@@ -99,7 +129,7 @@ class UserInterface(QtWidgets.QMainWindow):
         y_err= np.array(error_I)
 
         self.plot_widget.plot(list_mean_U, list_mean_I, symbol="o", symbolSize=5, pen=None)
-        
+
         error_bars = pg.ErrorBarItem(x=list_mean_U, y=list_mean_I, width=x_err, height=y_err)
         self.plot_widget.addItem(error_bars)
 
@@ -107,6 +137,9 @@ class UserInterface(QtWidgets.QMainWindow):
         self.plot_widget.setLabel("bottom", "voltage U [V]")
 
         self.device.set_output_voltage(voltage=0)
+
+    def clear(self):
+        self.plot_widget.clear()
         
 
 def main():

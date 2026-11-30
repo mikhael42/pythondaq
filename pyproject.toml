@@ -17,6 +17,7 @@ dependencies = [
     "pyvisa-py>=0.8.1",
     "serial>=0.0.97",
     "serialpy>=0.1.0",
+    "zeroconf>=0.154.0",
 ]
 
 [project.scripts]

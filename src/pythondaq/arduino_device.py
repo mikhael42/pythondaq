@@ -121,7 +121,7 @@ print(list_resources())
 
 device = ArduinoVISADevice(
     port="ASRL/dev/cu.usbmodem14101::INSTR"
-)  # I use thisone because I/m using mac
+)  # I use this one because I/m using mac
 
 # turn of the LED
 device.set_output_voltage(voltage=0)
