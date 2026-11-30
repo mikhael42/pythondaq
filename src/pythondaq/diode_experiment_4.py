@@ -6,9 +6,9 @@ from pythondaq.arduino_device import ArduinoVISADevice
 
 
 class DiodeExperiment:
-    def __init__(self):
+    def __init__(self, port):
         """_summary_ device identification,"""
-        self.device = ArduinoVISADevice(port="ASRL/dev/cu.usbmodem14101::INSTR")
+        self.device = ArduinoVISADevice(port=port)
 
     def scan(self, i):
         """this function can be used to determine voltage and current by LED
@@ -34,7 +34,7 @@ class DiodeExperiment:
 
     # Now lets find the mean values and errors
 
-    def errors(self, rang_e, steps, N_repeat):
+    def errors(self, begin, rang_e, steps, N_repeat):
         """with function determines the mean values of current and voltage (of LED) and determines the uncertainty
 
         Args:
@@ -48,7 +48,7 @@ class DiodeExperiment:
         list_std_U = []
         list_std_I = []
 
-        for j in np.arange(0, rang_e, steps):
+        for j in np.arange(begin, rang_e, steps):
             self.device.set_output_voltage(j)  # we are setting a certan V
             list_U = []
             list_I = []

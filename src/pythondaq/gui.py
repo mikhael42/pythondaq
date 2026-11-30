@@ -10,6 +10,7 @@ from pythondaq.arduino_device import (  # import of classes from arduino devise 
     ArduinoVISADevice,
     list_resources,
 )
+from pythondaq.diode_experiment_4 import DiodeExperiment
 
 pg.setConfigOption("background", "w")
 pg.setConfigOption("foreground", "k")
@@ -91,7 +92,7 @@ class UserInterface(QtWidgets.QMainWindow):
     # decorate method with Slot function
     @Slot()
     def connect_device(self): 
-            
+            self.experiment = DiodeExperiment(port = self.combo.currentText())
             self.device = ArduinoVISADevice(self.combo.currentText())
 
     def scan(self):
@@ -103,56 +104,12 @@ class UserInterface(QtWidgets.QMainWindow):
 
         """
     
-
-        range_start = float(self.line_edit.text())
-        range_end = float(self.line_edit_2.text())
-        #range_=3.3
-        #steps=0.1
-        steps = float(self.line_edit_4.text())
-        #repeat=3
-        repeat= int(self.line_edit_3.text())
-        
-        list_mean_U =[]
-        list_mean_I =[]
-        list_std_U = []
-        list_std_I = []
-
-        for j in np.arange(range_start, range_end, steps):
-            self.device.set_output_voltage(j)  # we are setting a certan V
-            list_U = []
-            list_I = []
-
-            for n in range(repeat):
-                U_1 = self.device.get_input_voltage(channel=1)  # we determine U in channel 1
-                U_2 = self.device.get_input_voltage(channel=2)  # we determine U in channel 2
-
-                value_U = U_1 - U_2
-                value_I = (
-                 (U_2 / 220) * 1000
-                )  # with resistance of 220 Ohm, and current is low, so multiply by 1000
-
-                list_U.append(value_U)
-                list_I.append(value_I)
-
-            mean_U = np.mean(list_U)
-            mean_I = np.mean(list_I)
-            std_U = np.std(list_U)
-            std_I = np.std(list_I)
-
-            list_mean_U.append(mean_U)
-            list_mean_I.append(mean_I)
-            list_std_U.append(std_U)
-            list_std_I.append(std_I)
-
-        error_U = []
-        error_I = []
-
-        for std_U_rho, std_I_rho in zip(list_std_U, list_std_I):
-            div_s_U = std_U_rho / (np.sqrt(repeat))
-            div_s_I = std_I_rho / (np.sqrt(repeat))
-
-            error_U.append(div_s_U)
-            error_I.append(div_s_I)
+        list_mean_U, list_mean_I, error_U, error_I = self.experiment.errors(
+             float(self.line_edit.text()), #start value of our range
+             float(self.line_edit_2.text()),  #end value of our range
+             float(self.line_edit_4.text()),  #step size
+             int(self.line_edit_3.text())#number of interations
+             ) 
 
         self.list_mean_U = np.array(list_mean_U)
         self.list_mean_I = np.array(list_mean_I)
