@@ -149,8 +149,8 @@ class UserInterface(QtWidgets.QMainWindow):
         self.plot_widget.clear()
 
     def save_data(self):
-        filename, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
-        
+        results_file, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
+
 
 def main():
     app = QtWidgets.QApplication(sys.argv)
