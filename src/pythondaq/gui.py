@@ -1,5 +1,4 @@
-
-
+import csv
 import sys
 
 import numpy as np
@@ -19,7 +18,6 @@ class UserInterface(QtWidgets.QMainWindow):
     def __init__(self):
         # initialise the parent class 
         super().__init__()
-        self.device = ArduinoVISADevice(port="ASRL/dev/cu.usbmodem14101::INSTR")
 
 
         # create central widget
@@ -31,7 +29,7 @@ class UserInterface(QtWidgets.QMainWindow):
         # set layout of central widget as vertical layout
         vbox = QtWidgets.QVBoxLayout()
         central_widget.setLayout(vbox)
-
+    
         # create textbox
         # add textbox to vertical layout
         self.plot_widget = pg.PlotWidget()
@@ -39,6 +37,17 @@ class UserInterface(QtWidgets.QMainWindow):
 
         # create horizontal layout
         # add horizontal layout to vertical layout
+        hbox = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox)
+
+        list_ports = list_resources() 
+
+        self.combo = QtWidgets.QComboBox()
+        vbox.addWidget(self.combo)
+        self.combo.addItems(list_ports)
+        self.combo.currentTextChanged.connect(self.connect_device)
+        #self.connect_device(self.combo.currentText())
+
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
 
@@ -74,12 +83,21 @@ class UserInterface(QtWidgets.QMainWindow):
         
         save= QtWidgets.QPushButton("SAVE DATA")
         hbox.addWidget(save)
-        clear.clicked.connect(self.save_data)
+        save.clicked.connect(self.save_data)
 
 
     # decorate method with Slot function
     @Slot()
+    def connect_device(self): 
+            
+            self.device = ArduinoVISADevice(self.combo.currentText())
+
     def scan(self):
+        """
+        summary: a function which determines the mean values of current and voltage at our LED lamp, and makes a nice graph with these results
+        """
+    
+
         range_start = float(self.line_edit.text())
         range_end = float(self.line_edit_2.text())
         #range_=3.3
@@ -130,14 +148,14 @@ class UserInterface(QtWidgets.QMainWindow):
             error_U.append(div_s_U)
             error_I.append(div_s_I)
 
-        list_mean_U = np.array(list_mean_U)
-        list_mean_I = np.array(list_mean_I)
-        x_err= np.array(error_U)
-        y_err= np.array(error_I)
+        self.list_mean_U = np.array(list_mean_U)
+        self.list_mean_I = np.array(list_mean_I)
+        self.x_err= np.array(error_U)
+        self.y_err= np.array(error_I)
 
-        self.plot_widget.plot(list_mean_U, list_mean_I, symbol="o", symbolSize=5, pen=None)
+        self.plot_widget.plot(self.list_mean_U, self.list_mean_I, symbol="o", symbolSize=5, pen=None)
 
-        error_bars = pg.ErrorBarItem(x=list_mean_U, y=list_mean_I, width=x_err, height=y_err)
+        error_bars = pg.ErrorBarItem(x=self.list_mean_U, y=self.list_mean_I, width=self.x_err, height=self.y_err)
         self.plot_widget.addItem(error_bars)
 
         self.plot_widget.setLabel("left", "current I [mA]")
@@ -150,6 +168,19 @@ class UserInterface(QtWidgets.QMainWindow):
 
     def save_data(self):
         results_file, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
+        with open(results_file, "w", newline="") as csvfile:
+                """this section of the code makes a csv file and adds all the mean values of current and voltage together with uncertainties in one csv file
+                """
+                writer = csv.writer(csvfile)
+                writer.writerow(
+                    ["voltage [V]", "error voltage [V]", "current [mA]", "error current [mA]"]
+                )
+                for U_mean_csv, I_mean_csv, err_U_csv, err_I_csv in zip(
+                    self.list_mean_U, self.list_mean_I, self.x_err, self.y_err
+                ):
+                    writer.writerow([U_mean_csv, err_U_csv, I_mean_csv, err_I_csv])
+
+
 
 
 def main():
