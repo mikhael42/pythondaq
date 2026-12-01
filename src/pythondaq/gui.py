@@ -44,12 +44,14 @@ class UserInterface(QtWidgets.QMainWindow):
         vbox.addLayout(hbox)
 
         list_ports = list_resources() 
-
+        layout_0 = QtWidgets.QFormLayout()
+        label_0 = QtWidgets.QLabel("Choose your device")
         self.combo = QtWidgets.QComboBox()
         vbox.addWidget(self.combo)
         self.combo.addItems(list_ports)
         self.combo.currentTextChanged.connect(self.connect_device)
-        #self.connect_device(self.combo.currentText())
+        layout_0.addRow(label_0, self.combo)
+        hbox.addLayout(layout_0)
 
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
@@ -96,7 +98,7 @@ class UserInterface(QtWidgets.QMainWindow):
             
         self.line_edit_4 = QtWidgets.QDoubleSpinBox()
         self.line_edit_4.setMaximum(3.3)
-        self.line_edit_4.setMinimum(0.0)
+        self.line_edit_4.setMinimum(0.1)
         self.line_edit_4.setSingleStep(0.1)
         self.line_edit_4.setValue(0.1)
         layout_4.addRow(label_4, self.line_edit_4)
