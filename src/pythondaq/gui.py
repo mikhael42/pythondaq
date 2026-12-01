@@ -54,19 +54,55 @@ class UserInterface(QtWidgets.QMainWindow):
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
 
-        self.line_edit = QtWidgets.QLineEdit("Enter under bound")
-        hbox.addWidget(self.line_edit)
-        self.line_edit_2 = QtWidgets.QLineEdit("Enter upper bound")
-        hbox.addWidget(self.line_edit_2)
+        layout = QtWidgets.QFormLayout()
+        label = QtWidgets.QLabel("Set start voltage value [V]")
+    
+        self.line_edit = QtWidgets.QDoubleSpinBox()
+        self.line_edit.setMaximum(3.3)
+        self.line_edit.setMinimum(0.0)
+        self.line_edit.setSingleStep(0.1)
+        self.line_edit.setValue(0.0)
+        layout.addRow(label, self.line_edit)
+        hbox.addLayout(layout)
+        
+
+        layout_2 = QtWidgets.QFormLayout()
+        label_2 = QtWidgets.QLabel("Set end voltage value [V]")
+    
+        self.line_edit_2 = QtWidgets.QDoubleSpinBox()
+        self.line_edit_2.setMaximum(3.3)
+        self.line_edit_2.setMinimum(0.0)
+        self.line_edit_2.setSingleStep(0.1)
+        self.line_edit_2.setValue(3.3)
+        layout_2.addRow(label_2, self.line_edit_2)
+        hbox.addLayout(layout_2)
 
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
+        
+        layout_3 = QtWidgets.QFormLayout()
+        label_3 = QtWidgets.QLabel("Set here the number of iterations")
+            
+        self.line_edit_3 = QtWidgets.QDoubleSpinBox()
+        self.line_edit_3.setMaximum(10)
+        self.line_edit_3.setMinimum(1)
+        self.line_edit_3.setSingleStep(1)
+        self.line_edit_3.setValue(3)
+        layout_3.addRow(label_3, self.line_edit_3)
+        hbox.addLayout(layout_3)
 
-        self.line_edit_3 = QtWidgets.QLineEdit("Enter number of iterations")
-        hbox.addWidget(self.line_edit_3)
+        layout_4 = QtWidgets.QFormLayout()
+        label_4 = QtWidgets.QLabel("Set your stepsize in voltage [V]")
+            
+        self.line_edit_4 = QtWidgets.QDoubleSpinBox()
+        self.line_edit_4.setMaximum(3.3)
+        self.line_edit_4.setMinimum(0.0)
+        self.line_edit_4.setSingleStep(0.1)
+        self.line_edit_4.setValue(0.1)
+        layout_4.addRow(label_4, self.line_edit_4)
+        hbox.addLayout(layout_4)
 
-        self.line_edit_4 = QtWidgets.QLineEdit("Enter your step size")
-        hbox.addWidget(self.line_edit_4)
+        
 
         # create horizontal layout
         # add horizontal layout to vertical layout
@@ -105,10 +141,10 @@ class UserInterface(QtWidgets.QMainWindow):
         """
     
         list_mean_U, list_mean_I, error_U, error_I = self.experiment.errors(
-             float(self.line_edit.text()), #start value of our range
-             float(self.line_edit_2.text()),  #end value of our range
-             float(self.line_edit_4.text()),  #step size
-             int(self.line_edit_3.text())#number of interations
+             float(self.line_edit.value()), #start value of our range
+             float(self.line_edit_2.value()),  #end value of our range
+             float(self.line_edit_4.value()),  #step size
+             int(self.line_edit_3.value())#number of interations
              ) 
 
         self.list_mean_U = np.array(list_mean_U)
