@@ -142,6 +142,7 @@ class UserInterface(QtWidgets.QMainWindow):
         self.device = ArduinoVISADevice(self.combo.currentText())
         self.experiment = DiodeExperiment(port = self.combo.currentText())
 
+        
     def scan(self):
         """
         summary: a function which determines the mean values of current and voltage at our LED lamp, and makes a nice graph with these results
