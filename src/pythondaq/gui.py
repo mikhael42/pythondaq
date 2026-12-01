@@ -79,7 +79,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
-        
+
         layout_3 = QtWidgets.QFormLayout()
         label_3 = QtWidgets.QLabel("Set here the number of iterations")
             
@@ -101,8 +101,6 @@ class UserInterface(QtWidgets.QMainWindow):
         self.line_edit_4.setValue(0.1)
         layout_4.addRow(label_4, self.line_edit_4)
         hbox.addLayout(layout_4)
-
-        
 
         # create horizontal layout
         # add horizontal layout to vertical layout
