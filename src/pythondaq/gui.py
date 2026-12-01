@@ -124,6 +124,13 @@ class UserInterface(QtWidgets.QMainWindow):
         hbox.addWidget(save)
         save.clicked.connect(self.save_data)
 
+        hbox = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox)
+                
+        quit= QtWidgets.QPushButton("QUIT")
+        hbox.addWidget(quit)
+        quit.clicked.connect(self.close)
+
 
     # decorate method with Slot function
     @Slot()
@@ -166,6 +173,7 @@ class UserInterface(QtWidgets.QMainWindow):
         """with this function we can celar our graph in order to make a new one
         """
         self.plot_widget.clear()
+
 
     def save_data(self):
         """
