@@ -42,6 +42,8 @@ class UserInterface(QtWidgets.QMainWindow):
         # add horizontal layout to vertical layout
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
+            
+
 
         list_ports = list_resources() 
         layout_0 = QtWidgets.QFormLayout()
@@ -135,8 +137,10 @@ class UserInterface(QtWidgets.QMainWindow):
     # decorate method with Slot function
     @Slot()
     def connect_device(self): 
-            self.device = ArduinoVISADevice(self.combo.currentText())
-            self.experiment = DiodeExperiment(port = self.combo.currentText())
+        """indentification of our device
+        """
+        self.device = ArduinoVISADevice(self.combo.currentText())
+        self.experiment = DiodeExperiment(port = self.combo.currentText())
 
     def scan(self):
         """
@@ -170,15 +174,16 @@ class UserInterface(QtWidgets.QMainWindow):
         self.device.set_output_voltage(voltage=0)
 
     def clear(self):
-        """with this function we can celar our graph in order to make a new one
+        """with this function we can clear our graph in order to be able to make a new one
         """
         self.plot_widget.clear()
 
 
     def save_data(self):
         """
-        this function makes a csv file and uploads all data into this file
+        this function makes a csv file and uploads all data from experiment into this file
         input: self(containing U and I values from scan)
+        output: csv file which will be automatically dowloaded 
         """
         results_file, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
         with open(results_file, "w", newline="") as csvfile:
