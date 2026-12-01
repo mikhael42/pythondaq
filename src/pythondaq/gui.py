@@ -185,15 +185,24 @@ class UserInterface(QtWidgets.QMainWindow):
         input: self(containing U and I values from scan)
         output: csv file which will be automatically dowloaded 
         """
+
+        if not hasattr(self, "list_mean_U"):
+             QtWidgets.QMessageBox.warning(self, "NO DATA", "Please perform a measurement before saving")
+             return 
+
         results_file, _ = QtWidgets.QFileDialog.getSaveFileName(filter="CSV files (*.csv)")
+
+        if not results_file:
+                    return
+        
         with open(results_file, "w", newline="") as csvfile:
-                """this section of the code makes a csv file and adds all the mean values of current and voltage together with uncertainties in one csv file
-                """
-                writer = csv.writer(csvfile)
-                writer.writerow(
+            """this section of the code makes a csv file and adds all the mean values of current and voltage together with uncertainties in one csv file
+            """
+            writer = csv.writer(csvfile)
+            writer.writerow(
                     ["voltage [V]", "error voltage [V]", "current [mA]", "error current [mA]"]
                 )
-                for U_mean_csv, I_mean_csv, err_U_csv, err_I_csv in zip(
+            for U_mean_csv, I_mean_csv, err_U_csv, err_I_csv in zip(
                     self.list_mean_U, self.list_mean_I, self.x_err, self.y_err
                 ):
                     writer.writerow([U_mean_csv, err_U_csv, I_mean_csv, err_I_csv])
