@@ -47,11 +47,11 @@ def info(port_):
 
 @cmd_group.command()
 @click.argument("port__")
-@click.option("-o", "--output")
+@click.option("-o", "--output", default="experiment_results")
 @click.option("-ra", "--range_", type=float, default=3.3)
 @click.option("-re", "--repeat", type=int, default=1)
 @click.option("-st", "--steps", type=float, default=0.1)
-@click.option("--graph/--no-graph", default=True)
+@click.option("--graph/--no-graph", default=False)
 def scan(port__, output, range_, repeat, steps, graph):
     """_summary_
 
@@ -60,7 +60,7 @@ def scan(port__, output, range_, repeat, steps, graph):
         output (_type_): the name of csv and praph files, which we dowload
         range_ (_type_): between which values is our input voltage changing with 3.3 as default value 
         repeat (_type_): how much times you repeat your measurements (by determing uncertainty and errors)
-        steps (_type_): how dig are the steps we increse our V
+        steps (_type_): how big are the steps by which we increse our input V
         graph (_type_): graph/no-graph, you can choose between getting a graph or not 
     """
     device = ArduinoVISADevice(port=port__)
